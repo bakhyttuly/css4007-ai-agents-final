@@ -1,0 +1,40 @@
+{
+  "note": "Mock data for the CSS 4007 course project. Not real university data.",
+  "courses": [
+    {
+      "id": "AI101",
+      "title": "Introduction to Artificial Intelligence",
+      "credits": 5,
+      "exam_date": "2026-12-24",
+      "instructor": "Dr. Aigerim Nurlan"
+    },
+    {
+      "id": "CS201",
+      "title": "Data Structures and Algorithms",
+      "credits": 6,
+      "exam_date": "2026-12-26",
+      "instructor": "Prof. Daniyar Sadykov"
+    },
+    {
+      "id": "MATH150",
+      "title": "Linear Algebra",
+      "credits": 4,
+      "exam_date": "2026-12-28",
+      "instructor": "Dr. Madina Omarova"
+    },
+    {
+      "id": "DB301",
+      "title": "Database Systems",
+      "credits": 5,
+      "exam_date": "2027-01-09",
+      "instructor": "Dr. Yerlan Kassym"
+    },
+    {
+      "id": "WEB220",
+      "title": "Web Development",
+      "credits": 3,
+      "exam_date": "2027-01-12",
+      "instructor": "Ms. Aliya Temirova"
+    }
+  ]
+}

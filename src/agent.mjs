@@ -1,0 +1,64 @@
+import { complete } from "./model-client.mjs";
+import { toolDeclarations } from "./tool-declarations.mjs";
+import { executeToolCall, tools } from "./execute.mjs";
+
+// Instructions for the LLM. It is sent with every request.
+export const SYSTEM_PROMPT = [
+  "You are an academic advisor assistant for university students.",
+  "Use get_course_info for questions about a specific course (credits, exam date, instructor).",
+  "Use calculate_gpa for GPA calculations, never calculate GPA yourself.",
+  "Never guess or make up course data or numbers. If a tool returns an error or no data,",
+  "tell the user that the information is not available and say why.",
+  "For general questions that need no tools (for example what you can do), answer directly and shortly.",
+  "Answer in the language of the user.",
+].join(" ");
+
+/**
+ * The agent loop.
+ *
+ *   user question -> LLM -> (tool call -> run tool -> result -> LLM) ... -> final answer
+ *
+ * The loop repeats while the LLM asks for tools. When the LLM answers with
+ * text and no tool call, that text is the final answer. `maxSteps` stops the
+ * loop if the LLM keeps calling tools forever. The function always returns a string.
+ */
+export async function runAgent(userMessage, options = {}) {
+  const {
+    client = { complete }, // the LLM (a fake one is used in tests)
+    toolFunctions = tools,
+    declarations = toolDeclarations,
+    maxSteps = 5,
+    onToolCall = () => {}, // called after every tool run: (call, result)
+  } = options;
+
+  if (typeof userMessage !== "string" || !userMessage.trim()) {
+    return "Please enter a question.";
+  }
+
+  const messages = [{ role: "user", text: userMessage.trim() }];
+
+  for (let step = 0; step < maxSteps; step++) {
+    let response;
+    try {
+      response = await client.complete(messages, declarations, { system: SYSTEM_PROMPT });
+    } catch (err) {
+      return `Sorry, I could not get an answer from the language model: ${err.message}`;
+    }
+
+    // No tool call: the text is the final answer.
+    if (!response.toolCalls?.length) {
+      const text = (response.text ?? "").trim();
+      return text || "Sorry, the language model returned an empty answer. Please try again.";
+    }
+
+    // Tool calls: keep the model message, run each tool, add the results.
+    messages.push({ role: "assistant", text: response.text, toolCalls: response.toolCalls, raw: response.raw });
+    for (const call of response.toolCalls) {
+      const result = executeToolCall(call, toolFunctions);
+      onToolCall(call, result);
+      messages.push({ role: "tool", id: call.id, name: call.name, result });
+    }
+  }
+
+  return `Sorry, I could not finish in ${maxSteps} steps. Please try a simpler question.`;
+}

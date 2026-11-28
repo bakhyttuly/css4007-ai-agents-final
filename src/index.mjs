@@ -1,10 +1,10 @@
-import { ask } from "./llm.mjs";
+import { runAgent } from "./agent.mjs";
 
-const question = process.argv[2] ?? "Hi! Answer in one sentence.";
+const question = process.argv[2] ?? "Hi! What can you do?";
 
-try {
-  console.log(await ask(question));
-} catch (err) {
-  console.error(`Error: ${err.message}`);
-  process.exit(1);
-}
+// Print every tool call to stderr, so we can see what the LLM chose.
+const onToolCall = (call, result) => {
+  console.error(`[tool] ${call.name}(${JSON.stringify(call.arguments)}) -> ${JSON.stringify(result)}`);
+};
+
+console.log(await runAgent(question, { onToolCall }));

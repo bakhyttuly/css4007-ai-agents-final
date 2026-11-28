@@ -10,7 +10,9 @@ Design, implement, test, and demonstrate an application powered by an LLM. You m
 
 An LLM agent that answers student questions about courses (credits, exam dates, instructors) and calculates GPA by calling tools instead of guessing. Plan: [reports/proposal.md](reports/proposal.md).
 
-**Status (semester week 11):** Gemini API integration and the first working request. Tools, validation and the agent loop are planned for weeks 12-14.
+**Status (semester week 13):** the agent works. The LLM (Gemini) chooses between two tools, `get_course_info` and `calculate_gpa`. The program validates the arguments, runs the tool and sends the result back to the LLM, and the LLM writes the answer. A log file for tool calls, retries on API errors and checks of the LLM output are planned for weeks 14-15.
+
+**AI assistance:** I used Claude (Anthropic) to help me plan, write and explain the code for weeks 12 and 13 (tools, validation, Gemini adapter, agent loop, tests). I ran the tests and the agent myself.
 
 ### Setup
 
@@ -25,13 +27,38 @@ The default model is `gemini-3.5-flash-lite` (change it with `GEMINI_MODEL`).
 ### Run
 
 ```
-node --env-file=.env src/index.mjs "Hi! Answer in one sentence."
+node --env-file=.env src/index.mjs "How many credits is AI101 and when is its exam?"
+node --env-file=.env src/index.mjs "My grades: A (5 credits), B (6 credits), A- (3 credits). What is my GPA?"
+node --env-file=.env src/index.mjs "Tell me about course XYZ999"
+node --env-file=.env src/index.mjs "Hi, what can you do?"
 ```
+
+The answer is printed in the console. Each tool call is also printed as `[tool] name(arguments) -> result`.
+
+To see the tools work without the LLM (no key needed): `node scripts/demo-tools.mjs`.
+
+### Test
+
+```
+npm test
+```
+
+The tests use a fake LLM and a fake `fetch`, so they need no API key and no internet.
 
 ### Code layout
 
-- `src/llm.mjs`: `ask(prompt)` sends one request to the Gemini API and returns the text. It reports a missing key, network errors, timeouts, API errors and empty responses.
+- `src/agent.mjs`: the agent loop. LLM -> tool call -> validation -> run tool -> result back to the LLM -> final answer. It has a step limit and shows a clear message when the LLM fails.
+- `src/execute.mjs`: runs one tool call from the LLM. It reads the arguments, validates them, runs the tool, and turns every error into an error result.
+- `src/tools.mjs`: the two tools. `getCourseInfo` reads `data/courses.json`. `calculateGpa` calculates a credit-weighted GPA on a 4.0 scale.
+- `src/validate.mjs`: `validateArgs(tool, args)` checks the arguments before a tool runs (course id format, grades, credits).
+- `src/grades.mjs`: the grade table (A = 4.0, A- = 3.67, ... F = 0). Grades can be letters or numbers from 0 to 4.0.
+- `src/tool-declarations.mjs`: descriptions of the tools that the LLM reads.
+- `src/model-client.mjs`: the Gemini adapter with function calling.
+- `src/llm.mjs`: the request to the Gemini API (key check, 30 second timeout, error messages). `ask(prompt)` sends one plain question.
 - `src/index.mjs`: command-line entry point.
+- `data/courses.json`: mock course data (not real).
+- `scripts/demo-tools.mjs`: demo of the tools without the LLM.
+- `scripts/probe-gemini-tools.mjs`: sends one question with the tool descriptions and prints the raw Gemini answer.
 
 ## Choose a level
 

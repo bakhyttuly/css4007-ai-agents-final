@@ -8,13 +8,13 @@ I connected the two tools to the Gemini API. `src/tool-declarations.mjs` describ
 
 ## Important Commits
 
-- Commit hash: (add after committing)
+- Commit hash: c725c14
 - Description: Add Gemini adapter with function calling and tool declarations
-- Link: https://github.com/bakhyttuly/css4007-ai-agents-final/commit/(add after committing)
+- Link: https://github.com/bakhyttuly/css4007-ai-agents-final/commit/c725c14
 
-- Commit hash: (add after committing)
+- Commit hash: 0bd3af6
 - Description: Add tool execution and agent loop with tests
-- Link: https://github.com/bakhyttuly/css4007-ai-agents-final/commit/(add after committing)
+- Link: https://github.com/bakhyttuly/css4007-ai-agents-final/commit/0bd3af6
 
 ## Current Functionality
 

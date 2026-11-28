@@ -8,9 +8,9 @@ I made a file with mock courses, `data/courses.json` (5 courses). I wrote two fu
 
 ## Important Commits
 
-- Commit hash: (add after committing)
+- Commit hash: 66fc8f1
 - Description: Add mock course data, core tool functions, validation, tests and demo
-- Link: https://github.com/bakhyttuly/css4007-ai-agents-final/commit/(add after committing)
+- Link: https://github.com/bakhyttuly/css4007-ai-agents-final/commit/66fc8f1
 
 ## Current Functionality
 

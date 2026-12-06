@@ -2,14 +2,7 @@
 
 ## Completed Work
 
-This week I finished the tool-calling workflow and the tool error handling (the C-level goals for week 14). I made four changes.
-
-1. **Tool call log.** `src/log.mjs` has `createLogger`. Every tool call is saved with the time, the tool name, the arguments, the result and the error. The log is kept in memory and also written to `logs/tool-calls.jsonl` (one JSON object per line). `src/index.mjs` and the demo use it. The `logs/` folder is in `.gitignore`.
-2. **Check of the LLM output.** `src/validate-output.mjs` checks the answer of the model before the agent uses it: a tool call needs a tool name and arguments (a JSON object or a JSON string), and a final answer must not be empty. If the check fails, the agent shows a clear message and runs no tool.
-3. **Retry on temporary API errors.** `src/llm.mjs` tries the request again (up to 2 more times, pause 1 s, then 2 s) after a network error, a timeout, or the status 429, 500, 502, 503, 504. Errors that a new try cannot fix (missing key, 400, 401, 403, 404) stop at once.
-4. **Workflow tests and a demo.** `tests/agent-workflow.test.mjs` tests the agent loop with a fake LLM: two tool calls in one step, one good and one bad call together, tools one after another, recovery after a validation error, and the whole path with the real Gemini adapter and a fake `fetch`. `scripts/demo-agent.mjs` sends six questions to the real Gemini API and prints every tool call and the final answer.
-
-The error handling now covers all the cases of the C level: the LLM sends wrong arguments (the validation error goes back to the LLM), the tool does not find the data (the result is `ok: false` and the LLM says the information is not available), the tool throws an error (it becomes an error result), the LLM answer has a wrong shape (clear message), the API has a temporary error (retry), and the API stays down (clear message).
+I finished the tool-calling workflow and the tool error handling. I added a log of tool calls (`src/log.mjs`): every call is saved with the time, tool, arguments, result and error in `logs/tool-calls.jsonl`. I added a check of the LLM output (`src/validate-output.mjs`): a tool call needs a name and arguments, and a final answer must not be empty. I added a retry in `src/llm.mjs`: after a network error, a timeout, or the status 429, 500, 502, 503 or 504 the request is tried again up to 2 times. I wrote `tests/agent-workflow.test.mjs` (the agent loop with a fake LLM) and `scripts/demo-agent.mjs` (six questions with the real Gemini API). I added 29 tests.
 
 ## Important Commits
 
@@ -31,38 +24,20 @@ The error handling now covers all the cases of the C level: the LLM sends wrong 
 
 ## Current Functionality
 
-The workflow is complete: user question -> LLM -> tool choice -> argument validation -> tool run -> result back to the LLM -> final answer, and every tool call goes to the log. `npm test` runs 86 tests (76 are mine, 10 are from the starter) with a fake LLM and a fake `fetch`, and all pass. In week 13 there were 57 tests.
-
-I ran `node --env-file=.env scripts/demo-agent.mjs` with the real Gemini API on 6 December 2026:
-
-| Question | What the LLM did | Answer |
-|---|---|---|
-| How many credits is AI101 and when is its exam? | `get_course_info("AI101")` | 5 credits, exam on 24 December 2026 |
-| My grades: A (5), B (6), A- (3). GPA? | `calculate_gpa(...)` | GPA 3.5 (14 credits) |
-| Tell me about course XYZ999 | `get_course_info("XYZ999")` returned "not found" | the information is not available |
-| Credits of AI101 and CS201 together, and my GPA with A in AI101 and B in CS201? | 3 tool calls in one question: `get_course_info` twice, then `calculate_gpa` | 11 credits, GPA 3.45 |
-| Hi, what can you do? | no tool | the LLM describes its two functions |
-
-The fourth question shows that the LLM can use several tools for one question, and that the numbers in the answer come from the tool results (3.45 = (4.0 x 5 + 3.0 x 6) / 11). The log file had one line for each tool call. A question in Russian ("Расскажи про курс AI101") also works: the LLM calls the tool and answers in Russian.
-
-What is not done yet: I do not have many more tests with the real API than these examples, and the README still has to be updated at the end of the project (week 17).
+The workflow is complete: question -> LLM -> tool choice -> argument validation -> tool run -> result back to the LLM -> answer, and every tool call is logged. `npm test` runs 86 tests (76 are mine, 10 are from the starter) with a fake LLM and a fake `fetch`, and all pass. I ran the demo with the real Gemini API. For AI101 the LLM calls `get_course_info` (5 credits, exam on 24 December 2026). For my grades the LLM calls `calculate_gpa` (3.5). For XYZ999 the tool returns "not found" and the answer says the information is not available. For "credits of AI101 and CS201 together, and my GPA with A and B" the LLM makes 3 tool calls in a row and answers 11 credits and GPA 3.45. For "Hi, what can you do?" no tool is called. Errors are handled: wrong arguments go back to the LLM as an error, a tool error becomes an error result, a wrong LLM answer gives a clear message, and an API failure gives a clear message.
 
 ## Problems Encountered
 
-1. In the demo the question "Tell me about course A1" (a wrong course id) did not reach my validation. The LLM did not call the tool: in the first run it asked the user for a valid id, and in the second run the API returned 429. So the real API run does not prove that validation rejects a wrong id. The validation is proved by the tests with the fake LLM, where the model does call the tool with a wrong id.
-2. The Gemini API returned `429` (quota or rate limit) in the middle of the demo, and again when I repeated the question. My two retries were not enough, so the agent showed its error message. The message was correct, but it is long and the API text is cut in the middle of a word.
-3. A tool call with a wrong argument must not stop the whole agent, and one bad call must not hide a good call from the same step.
+During the demo the Gemini API returned 429 (quota exceeded). My 2 retries were not enough, so the agent showed its error message, and the API text in it is cut in the middle of a word. Also, for "Tell me about course A1" the LLM did not call the tool (it asked for a valid id, or the API returned 429), so the real API run does not show the validation rejecting a wrong id.
 
 ## Solutions
 
-1. I renamed the demo scenario so that it does not promise something the real API does not do ("the LLM asks the user, or validation rejects it"). I kept the validation tests with the fake LLM as the evidence, including a test where the LLM sees the validation error, fixes the arguments and gets the result.
-2. I kept the retry as it is (2 retries) and noted the 429 as a known limit of the free quota. I will decide in week 15 if a longer pause for 429 is useful, and I will shorten the API message.
-3. `executeToolCall` turns every problem into a result object with `ok: false` and the error text. The agent logs it, sends it back to the LLM and goes on. Tests check this for one good and one bad call in the same step.
+The agent did not crash on the 429: it showed a clear message, as planned. I renamed the A1 demo scenario so that it does not promise more than the real API shows. The rejection of a wrong id is covered by tests with the fake LLM, including a test where the LLM sees the validation error, fixes the id and gets the result.
 
 ## What I Learned
 
-A real API can fail in a way that I do not plan: the 429 appeared by itself, and it was the best test of the error handling. A fake LLM in the tests lets me check the exact behaviour, but only the real API shows how the model really acts, for example that it asks the user about a bad id and does not call the tool. A log in a JSON Lines file is simple and useful: one line per tool call, easy to read and to count. Checking the LLM output before use is cheap, and it means that a strange answer gives a clear message and not a crash.
+A real API can fail in ways I did not plan, and the real run shows how the model acts (for example, it can ask the user instead of calling the tool). A fake LLM gives exact tests, and the real API gives the real behavior, so I need both. A log with one JSON line per tool call is simple and easy to read. Checking the LLM output before using it turns a strange answer into a clear message.
 
 ## Next Week
 
-Week 15 (reliability): add more failure tests (for example a very long or strange user input, a tool result that the LLM ignores, and several failures in a row), improve the validation, and decide about the 429 pause and a shorter API error message. A tool that throws, the step limit and bad arguments already have tests. Write the week 15 report.
+Reliability (week 15): improve the retry for 429 (longer pause) and cut the API error message at a word boundary, add tests for strange input and several failures in a row, and improve the validation. Write the week 15 report.

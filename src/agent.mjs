@@ -15,6 +15,9 @@ export const SYSTEM_PROMPT = [
   "Answer in the language of the user.",
 ].join(" ");
 
+// A longer question is refused before it is sent to the LLM (saves quota, avoids abuse).
+export const MAX_QUESTION_LENGTH = 2000;
+
 /**
  * The agent loop.
  *
@@ -36,6 +39,9 @@ export async function runAgent(userMessage, options = {}) {
 
   if (typeof userMessage !== "string" || !userMessage.trim()) {
     return "Please enter a question.";
+  }
+  if (userMessage.length > MAX_QUESTION_LENGTH) {
+    return `Your question is too long (${userMessage.length} characters). Please keep it under ${MAX_QUESTION_LENGTH} characters.`;
   }
 
   const messages = [{ role: "user", text: userMessage.trim() }];

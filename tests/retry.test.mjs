@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { callGemini } from "../src/llm.mjs";
+import { callGemini, shortenDetail } from "../src/llm.mjs";
 import { complete } from "../src/model-client.mjs";
 import { runAgent } from "../src/agent.mjs";
 
@@ -113,3 +113,37 @@ test("if the API stays down, the agent shows a clear message", withKey(async () 
 
   assert.match(answer, /could not get an answer from the language model: LLM API error: 503/);
 }));
+
+test("the pause after a 429 is longer than after a 503", withKey(async () => {
+  const pauses = [];
+  const realSetTimeout = globalThis.setTimeout;
+  globalThis.setTimeout = (fn, ms) => { pauses.push(ms); return realSetTimeout(fn, 0); };
+  try {
+    await callGemini({}, { fetchImpl: fakeFetch([response(503), response(200, OK)]), retryDelayMs: 10 });
+    await callGemini({}, { fetchImpl: fakeFetch([response(429), response(200, OK)]), retryDelayMs: 10 });
+  } finally {
+    globalThis.setTimeout = realSetTimeout;
+  }
+  assert.deepEqual(pauses, [10, 50]);
+}));
+
+test("a long API error message is cut at a word boundary", withKey(async () => {
+  const longText = "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits.";
+  const fetchImpl = fakeFetch([response(429, { error: { message: longText } })]);
+  await assert.rejects(
+    callGemini({}, { fetchImpl, retries: 0 }),
+    (err) => {
+      assert.match(err.message, /^LLM API error: 429 \(You exceeded your current quota/);
+      assert.match(err.message, /\.\.\.\)$/);
+      assert.ok(err.message.length < 170);
+      return true;
+    },
+  );
+}));
+
+test("shortenDetail keeps short text and cuts long text without breaking a word", () => {
+  assert.equal(shortenDetail("short  text\n here"), "short text here");
+  const cut = shortenDetail("word ".repeat(60), 20);
+  assert.ok(cut.endsWith("..."));
+  assert.match(cut, /^(word )*word\.\.\.$/);
+});

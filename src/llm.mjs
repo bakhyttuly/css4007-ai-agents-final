@@ -4,6 +4,19 @@ const TIMEOUT_MS = 30000;
 // Temporary API errors. A new try can help: rate limit and server errors.
 const RETRY_STATUSES = new Set([429, 500, 502, 503, 504]);
 
+// A rate limit (429) usually needs a longer pause than a server error.
+const RATE_LIMIT_PAUSE_FACTOR = 5;
+const MAX_DETAIL_LENGTH = 120;
+
+// Cut a long API message at a word boundary, so it does not end in the middle of a word.
+export function shortenDetail(text, max = MAX_DETAIL_LENGTH) {
+  const clean = String(text).replace(/\s+/g, " ").trim();
+  if (clean.length <= max) return clean;
+  const cut = clean.slice(0, max);
+  const lastSpace = cut.lastIndexOf(" ");
+  return (lastSpace > max / 2 ? cut.slice(0, lastSpace) : cut).replace(/[\s.,;:(]+$/, "") + "...";
+}
+
 const sleep = (ms) => (ms > 0 ? new Promise((resolve) => setTimeout(resolve, ms)) : Promise.resolve());
 
 // One request to the API. The error has `retryable = true` if a new try can help.
@@ -34,8 +47,8 @@ async function sendRequest(url, body, apiKey, fetchImpl) {
     } catch {
       // the error body is not JSON, the status code is enough
     }
-    const message = `LLM API error: ${res.status}${detail ? ` (${detail.slice(0, 200)})` : ""}`;
-    throw Object.assign(new Error(message), { retryable: RETRY_STATUSES.has(res.status) });
+    const message = `LLM API error: ${res.status}${detail ? ` (${shortenDetail(detail)})` : ""}`;
+    throw Object.assign(new Error(message), { retryable: RETRY_STATUSES.has(res.status), status: res.status });
   }
 
   return res.json();
@@ -45,7 +58,7 @@ async function sendRequest(url, body, apiKey, fetchImpl) {
  * Send one generateContent request to the Gemini API and return the parsed JSON.
  *
  * Temporary problems (network error, timeout, 429, 500, 502, 503, 504) are tried
- * again up to `retries` times, with a pause that grows: 1 s, 2 s, ...
+ * again up to `retries` times, with a pause that grows: 1 s, 2 s, ... (5 s, 10 s, ... after a 429 rate limit)
  * Other problems stop at once: missing key, 400, 401, 403, 404.
  * `fetchImpl` and `retryDelayMs` can be replaced in tests.
  */
@@ -61,7 +74,8 @@ export async function callGemini(body, { fetchImpl = fetch, retries = 2, retryDe
       return await sendRequest(url, body, apiKey, fetchImpl);
     } catch (err) {
       if (!err.retryable || attempt >= retries) throw err;
-      await sleep(retryDelayMs * (attempt + 1));
+      const factor = err.status === 429 ? RATE_LIMIT_PAUSE_FACTOR : 1;
+      await sleep(retryDelayMs * (attempt + 1) * factor);
     }
   }
 }

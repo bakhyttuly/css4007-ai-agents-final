@@ -6,21 +6,21 @@ I finished the tool-calling workflow and the tool error handling. I added a log 
 
 ## Important Commits
 
-- Commit hash: 43d1412
+- Commit hash: 5b318f0
 - Description: Add tool call log written to a JSON Lines file
-- Link: https://github.com/bakhyttuly/css4007-ai-agents-final/commit/43d1412
+- Link: https://github.com/bakhyttuly/css4007-ai-agents-final/commit/5b318f0
 
-- Commit hash: de0b6a5
+- Commit hash: 05a8ea0
 - Description: Check the LLM output before using it
-- Link: https://github.com/bakhyttuly/css4007-ai-agents-final/commit/de0b6a5
+- Link: https://github.com/bakhyttuly/css4007-ai-agents-final/commit/05a8ea0
 
-- Commit hash: f2fb2d8
+- Commit hash: 1d91f27
 - Description: Retry the Gemini request after temporary errors
-- Link: https://github.com/bakhyttuly/css4007-ai-agents-final/commit/f2fb2d8
+- Link: https://github.com/bakhyttuly/css4007-ai-agents-final/commit/1d91f27
 
-- Commit hash: c34d417
+- Commit hash: 127466e
 - Description: Add end-to-end agent demo and workflow tests
-- Link: https://github.com/bakhyttuly/css4007-ai-agents-final/commit/c34d417
+- Link: https://github.com/bakhyttuly/css4007-ai-agents-final/commit/127466e
 
 ## Current Functionality
 

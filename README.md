@@ -10,9 +10,9 @@ Design, implement, test, and demonstrate an application powered by an LLM. You m
 
 An LLM agent that answers student questions about courses (credits, exam dates, instructors) and calculates GPA by calling tools instead of guessing. Plan: [reports/proposal.md](reports/proposal.md).
 
-**Status (semester week 13):** the agent works. The LLM (Gemini) chooses between two tools, `get_course_info` and `calculate_gpa`. The program validates the arguments, runs the tool and sends the result back to the LLM, and the LLM writes the answer. A log file for tool calls, retries on API errors and checks of the LLM output are planned for weeks 14-15.
+**Status (semester week 14):** the tool-calling workflow is complete. The LLM (Gemini) chooses between two tools, `get_course_info` and `calculate_gpa`, and can use several tools for one question. The program validates the arguments, runs the tool and sends the result back to the LLM, and the LLM writes the answer. Every tool call is saved to `logs/tool-calls.jsonl`, the LLM output is checked before it is used, and temporary API errors are tried again. Weeks 15-16: more failure tests and evaluation.
 
-**AI assistance:** I used Claude (Anthropic) to help me plan, write and explain the code for weeks 12 and 13 (tools, validation, Gemini adapter, agent loop, tests). I ran the tests and the agent myself.
+**AI assistance:** I used Claude (Anthropic) to help me plan, write and explain the code for weeks 12 to 14 (tools, validation, Gemini adapter, agent loop, log, output check, retry, tests). I ran the tests and the agent myself.
 
 ### Setup
 
@@ -54,10 +54,13 @@ The tests use a fake LLM and a fake `fetch`, so they need no API key and no inte
 - `src/grades.mjs`: the grade table (A = 4.0, A- = 3.67, ... F = 0). Grades can be letters or numbers from 0 to 4.0.
 - `src/tool-declarations.mjs`: descriptions of the tools that the LLM reads.
 - `src/model-client.mjs`: the Gemini adapter with function calling.
-- `src/llm.mjs`: the request to the Gemini API (key check, 30 second timeout, error messages). `ask(prompt)` sends one plain question.
+- `src/llm.mjs`: the request to the Gemini API (key check, 30 second timeout, error messages). Temporary errors (network, timeout, 429, 500, 502, 503, 504) are tried again up to 2 times. `ask(prompt)` sends one plain question.
+- `src/validate-output.mjs`: checks the answer of the LLM before the agent uses it (a tool call needs a name and arguments, a final answer must not be empty).
+- `src/log.mjs`: the tool call log. Each call is saved with time, tool, arguments, result and error in `logs/tool-calls.jsonl` (one JSON object per line; the folder is not committed).
 - `src/index.mjs`: command-line entry point.
 - `data/courses.json`: mock course data (not real).
 - `scripts/demo-tools.mjs`: demo of the tools without the LLM.
+- `scripts/demo-agent.mjs`: runs six questions through the agent with the real Gemini API (`node --env-file=.env scripts/demo-agent.mjs`) and prints every tool call and the answer.
 - `scripts/probe-gemini-tools.mjs`: sends one question with the tool descriptions and prints the raw Gemini answer.
 
 ## Choose a level

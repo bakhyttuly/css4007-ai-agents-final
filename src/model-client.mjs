@@ -65,12 +65,13 @@ export function parseGeminiResponse(data) {
   return { text, toolCalls, raw: parts };
 }
 
-export async function complete(messages, tools = [], { system, fetchImpl } = {}) {
+// options: system (system prompt) and request options for callGemini (fetchImpl, retries, retryDelayMs)
+export async function complete(messages, tools = [], { system, ...requestOptions } = {}) {
   const body = { contents: toGeminiContents(messages) };
   const geminiTools = toGeminiTools(tools);
   if (geminiTools) body.tools = geminiTools;
   if (system) body.systemInstruction = { parts: [{ text: system }] };
 
-  const data = await callGemini(body, { fetchImpl });
+  const data = await callGemini(body, requestOptions);
   return parseGeminiResponse(data);
 }

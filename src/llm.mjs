@@ -1,18 +1,13 @@
 const DEFAULT_MODEL = "gemini-3.5-flash-lite";
 const TIMEOUT_MS = 30000;
 
-/**
- * Send one generateContent request to the Gemini API and return the parsed JSON.
- * Throws an Error with a clear message for a missing key, network error,
- * timeout or API error. `fetchImpl` can be replaced in tests.
- */
-export async function callGemini(body, { fetchImpl = fetch } = {}) {
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) throw new Error("GEMINI_API_KEY is not set");
+// Temporary API errors. A new try can help: rate limit and server errors.
+const RETRY_STATUSES = new Set([429, 500, 502, 503, 504]);
 
-  const model = process.env.GEMINI_MODEL ?? DEFAULT_MODEL;
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+const sleep = (ms) => (ms > 0 ? new Promise((resolve) => setTimeout(resolve, ms)) : Promise.resolve());
 
+// One request to the API. The error has `retryable = true` if a new try can help.
+async function sendRequest(url, body, apiKey, fetchImpl) {
   let res;
   try {
     res = await fetchImpl(url, {
@@ -25,10 +20,11 @@ export async function callGemini(body, { fetchImpl = fetch } = {}) {
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
   } catch (err) {
-    if (err?.name === "TimeoutError") {
-      throw new Error(`Network error: no response within ${TIMEOUT_MS / 1000} seconds`);
-    }
-    throw new Error(`Network error: ${err.message}`);
+    const message =
+      err?.name === "TimeoutError"
+        ? `Network error: no response within ${TIMEOUT_MS / 1000} seconds`
+        : `Network error: ${err.message}`;
+    throw Object.assign(new Error(message), { retryable: true });
   }
 
   if (!res.ok) {
@@ -38,10 +34,36 @@ export async function callGemini(body, { fetchImpl = fetch } = {}) {
     } catch {
       // the error body is not JSON, the status code is enough
     }
-    throw new Error(`LLM API error: ${res.status}${detail ? ` (${detail.slice(0, 200)})` : ""}`);
+    const message = `LLM API error: ${res.status}${detail ? ` (${detail.slice(0, 200)})` : ""}`;
+    throw Object.assign(new Error(message), { retryable: RETRY_STATUSES.has(res.status) });
   }
 
   return res.json();
+}
+
+/**
+ * Send one generateContent request to the Gemini API and return the parsed JSON.
+ *
+ * Temporary problems (network error, timeout, 429, 500, 502, 503, 504) are tried
+ * again up to `retries` times, with a pause that grows: 1 s, 2 s, ...
+ * Other problems stop at once: missing key, 400, 401, 403, 404.
+ * `fetchImpl` and `retryDelayMs` can be replaced in tests.
+ */
+export async function callGemini(body, { fetchImpl = fetch, retries = 2, retryDelayMs = 1000 } = {}) {
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) throw new Error("GEMINI_API_KEY is not set");
+
+  const model = process.env.GEMINI_MODEL ?? DEFAULT_MODEL;
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await sendRequest(url, body, apiKey, fetchImpl);
+    } catch (err) {
+      if (!err.retryable || attempt >= retries) throw err;
+      await sleep(retryDelayMs * (attempt + 1));
+    }
+  }
 }
 
 /** Week 11: send one plain question and return the text answer. */

@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { runAgent, SYSTEM_PROMPT } from "../src/agent.mjs";
 import { tools } from "../src/execute.mjs";
+import { createLogger } from "../src/log.mjs";
 
 // A fake LLM. Each step is a response object, or a function (messages) => response,
 // so a step can build its answer from the tool result. It records every call.
@@ -167,4 +168,43 @@ test("onToolCall is called with the call and its result", async () => {
   assert.equal(seen.length, 1);
   assert.equal(seen[0].call.name, "get_course_info");
   assert.equal(seen[0].result.ok, true);
+});
+
+test("every tool call is written to the logger", async () => {
+  const logger = createLogger();
+  const client = fakeClient([
+    toolCall("get_course_info", { course_id: "CS201" }),
+    { text: "ok", toolCalls: [] },
+  ]);
+
+  await runAgent("About CS201", { client, logger });
+
+  assert.equal(logger.entries.length, 1);
+  const [entry] = logger.entries;
+  assert.equal(entry.tool, "get_course_info");
+  assert.deepEqual(entry.arguments, { course_id: "CS201" });
+  assert.equal(entry.result.course.title, "Data Structures and Algorithms");
+  assert.equal(entry.error, null);
+});
+
+test("failed tool calls are logged with the error text", async () => {
+  const logger = createLogger();
+  const client = fakeClient([
+    toolCall("get_course_info", { course_id: "A1" }, "call_1"), // invalid id
+    toolCall("get_course_info", { course_id: "XYZ999" }, "call_2"), // valid id, no such course
+    { text: "done", toolCalls: [] },
+  ]);
+
+  await runAgent("Two bad requests", { client, logger });
+
+  assert.equal(logger.entries.length, 2);
+  assert.match(logger.entries[0].error, /course_id must look like AI101/);
+  assert.match(logger.entries[1].error, /XYZ999 was not found/);
+});
+
+test("a question without tools writes nothing to the log", async () => {
+  const logger = createLogger();
+  const client = fakeClient([{ text: "Hello!", toolCalls: [] }]);
+  await runAgent("Hi", { client, logger });
+  assert.equal(logger.entries.length, 0);
 });

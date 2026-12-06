@@ -1,6 +1,7 @@
 import { complete } from "./model-client.mjs";
 import { toolDeclarations } from "./tool-declarations.mjs";
 import { executeToolCall, tools } from "./execute.mjs";
+import { createLogger } from "./log.mjs";
 
 // Instructions for the LLM. It is sent with every request.
 export const SYSTEM_PROMPT = [
@@ -28,6 +29,7 @@ export async function runAgent(userMessage, options = {}) {
     toolFunctions = tools,
     declarations = toolDeclarations,
     maxSteps = 5,
+    logger = createLogger(), // records every tool call
     onToolCall = () => {}, // called after every tool run: (call, result)
   } = options;
 
@@ -55,6 +57,12 @@ export async function runAgent(userMessage, options = {}) {
     messages.push({ role: "assistant", text: response.text, toolCalls: response.toolCalls, raw: response.raw });
     for (const call of response.toolCalls) {
       const result = executeToolCall(call, toolFunctions);
+      logger.record({
+        tool: call.name,
+        arguments: call.arguments,
+        result,
+        error: result.ok === false ? result.error : null,
+      });
       onToolCall(call, result);
       messages.push({ role: "tool", id: call.id, name: call.name, result });
     }

@@ -2,6 +2,7 @@ import { complete } from "./model-client.mjs";
 import { toolDeclarations } from "./tool-declarations.mjs";
 import { executeToolCall, tools } from "./execute.mjs";
 import { createLogger } from "./log.mjs";
+import { validateModelResponse } from "./validate-output.mjs";
 
 // Instructions for the LLM. It is sent with every request.
 export const SYSTEM_PROMPT = [
@@ -47,10 +48,15 @@ export async function runAgent(userMessage, options = {}) {
       return `Sorry, I could not get an answer from the language model: ${err.message}`;
     }
 
+    // Check the LLM output before we use it.
+    const check = validateModelResponse(response);
+    if (!check.ok) {
+      return `Sorry, the language model returned an invalid answer (${check.error}). Please try again.`;
+    }
+
     // No tool call: the text is the final answer.
     if (!response.toolCalls?.length) {
-      const text = (response.text ?? "").trim();
-      return text || "Sorry, the language model returned an empty answer. Please try again.";
+      return response.text.trim();
     }
 
     // Tool calls: keep the model message, run each tool, add the results.

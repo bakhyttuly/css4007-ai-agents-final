@@ -10,9 +10,9 @@ Design, implement, test, and demonstrate an application powered by an LLM. You m
 
 An LLM agent that answers student questions about courses (credits, exam dates, instructors) and calculates GPA by calling tools instead of guessing. Plan: [reports/proposal.md](reports/proposal.md).
 
-**Status (semester week 14):** the tool-calling workflow is complete. The LLM (Gemini) chooses between two tools, `get_course_info` and `calculate_gpa`, and can use several tools for one question. The program validates the arguments, runs the tool and sends the result back to the LLM, and the LLM writes the answer. Every tool call is saved to `logs/tool-calls.jsonl`, the LLM output is checked before it is used, and temporary API errors are tried again. Weeks 15-16: more failure tests and evaluation.
+**Status (semester week 15):** the tool-calling agent is complete and reliable. The LLM (Gemini) chooses between two tools, `get_course_info` and `calculate_gpa`, and can use several tools for one question. The program validates the arguments, runs the tool and sends the result back to the LLM, and the LLM writes the answer. Every tool call is saved to `logs/tool-calls.jsonl`, the LLM output is checked before it is used, and temporary API errors (also a 429 rate limit) are tried again. The agent also handles a broken data file, a very long question and too many tool calls in one step. Week 16: evaluation with a table of questions.
 
-**AI assistance:** I used Claude (Anthropic) to help me plan, write and explain the code for weeks 12 to 14 (tools, validation, Gemini adapter, agent loop, log, output check, retry, tests). I ran the tests and the agent myself.
+**AI assistance:** I used Claude (Anthropic) to help me plan, write and explain the code for weeks 12 to 15 (tools, validation, Gemini adapter, agent loop, log, output check, retry, reliability limits, tests). I ran the tests and the agent myself.
 
 ### Setup
 

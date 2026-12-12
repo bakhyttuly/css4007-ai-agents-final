@@ -208,3 +208,9 @@ test("a question without tools writes nothing to the log", async () => {
   await runAgent("Hi", { client, logger });
   assert.equal(logger.entries.length, 0);
 });
+
+test("the system prompt tells the LLM to answer in the language of the user and not to invent data", () => {
+  assert.match(SYSTEM_PROMPT, /same language as the user/);
+  assert.match(SYSTEM_PROMPT, /Never switch to another language/);
+  assert.match(SYSTEM_PROMPT, /Never guess or make up/);
+});

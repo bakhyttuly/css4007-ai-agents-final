@@ -12,7 +12,7 @@ export const SYSTEM_PROMPT = [
   "Never guess or make up course data or numbers. If a tool returns an error or no data,",
   "tell the user that the information is not available and say why.",
   "For general questions that need no tools (for example what you can do), answer directly and shortly.",
-  "Answer in the language of the user.",
+  "Answer in the same language as the user message: an English question gets an English answer, a Russian question gets a Russian answer. Never switch to another language.",
 ].join(" ");
 
 // A longer question is refused before it is sent to the LLM (saves quota, avoids abuse).

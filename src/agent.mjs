@@ -18,6 +18,9 @@ export const SYSTEM_PROMPT = [
 // A longer question is refused before it is sent to the LLM (saves quota, avoids abuse).
 export const MAX_QUESTION_LENGTH = 2000;
 
+// More tool calls than this in one step are not run (the LLM gets an error for each extra call).
+export const MAX_TOOL_CALLS_PER_STEP = 5;
+
 /**
  * The agent loop.
  *
@@ -67,8 +70,11 @@ export async function runAgent(userMessage, options = {}) {
 
     // Tool calls: keep the model message, run each tool, add the results.
     messages.push({ role: "assistant", text: response.text, toolCalls: response.toolCalls, raw: response.raw });
-    for (const call of response.toolCalls) {
-      const result = executeToolCall(call, toolFunctions);
+    for (const [index, call] of response.toolCalls.entries()) {
+      const result =
+        index < MAX_TOOL_CALLS_PER_STEP
+          ? executeToolCall(call, toolFunctions)
+          : { ok: false, error: `Too many tool calls in one step (the limit is ${MAX_TOOL_CALLS_PER_STEP}); this call was not run` };
       logger.record({
         tool: call.name,
         arguments: call.arguments,

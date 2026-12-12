@@ -10,8 +10,17 @@ export function loadCourses(file = COURSES_FILE) {
 
 // Tool 1: information about one course.
 // Returns { ok: true, course } or { ok: false, error } if the course does not exist.
-export function getCourseInfo({ course_id }, courses = loadCourses()) {
+export function getCourseInfo({ course_id }, courses, load = loadCourses) {
   const id = course_id.trim().toUpperCase();
+  if (courses === undefined) {
+    try {
+      courses = load();
+    } catch {
+      // missing or broken data file: a clear error, not a crash and not a file path
+      return { ok: false, error: "Course data is not available right now" };
+    }
+  }
+  if (!Array.isArray(courses)) return { ok: false, error: "Course data is not available right now" };
   const course = courses.find((item) => item.id === id);
   if (!course) return { ok: false, error: `Course ${id} was not found` };
   return { ok: true, course };

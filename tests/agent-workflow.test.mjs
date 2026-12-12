@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { runAgent, MAX_QUESTION_LENGTH } from "../src/agent.mjs";
+import { runAgent, MAX_QUESTION_LENGTH, MAX_TOOL_CALLS_PER_STEP } from "../src/agent.mjs";
 import { complete } from "../src/model-client.mjs";
 import { createLogger } from "../src/log.mjs";
 
@@ -197,4 +197,47 @@ test("the LLM asks for a tool that does not exist: the error goes back and the a
   assert.equal(answer, "Sorry, I cannot do that.");
   assert.match(toolMessages(client.calls[1])[0].result.error, /Unknown tool/);
   assert.ok(logger.entries[0].error);
+});
+
+test("too many tool calls in one step: only the first ones run, the rest get an error", async () => {
+  const logger = createLogger();
+  const many = Array.from({ length: MAX_TOOL_CALLS_PER_STEP + 3 }, (_, i) => call("get_course_info", { course_id: "AI101" }, `c${i}`));
+  const client = fakeClient([modelStep("", ...many), modelStep("Done.")]);
+
+  const answer = await runAgent("Everything about AI101, many times", { client, logger });
+
+  assert.equal(answer, "Done.");
+  const results = toolMessages(client.calls[1]);
+  assert.equal(results.length, MAX_TOOL_CALLS_PER_STEP + 3); // every call gets an answer
+  assert.ok(results.slice(0, MAX_TOOL_CALLS_PER_STEP).every((m) => m.result.ok));
+  assert.ok(results.slice(MAX_TOOL_CALLS_PER_STEP).every((m) => !m.result.ok && /Too many tool calls/.test(m.result.error)));
+  assert.equal(logger.entries.length, MAX_TOOL_CALLS_PER_STEP + 3);
+});
+
+test("the model returns an empty answer after a tool result: a clear message, the tool call is still logged", async () => {
+  const logger = createLogger();
+  const client = fakeClient([
+    modelStep("", call("get_course_info", { course_id: "AI101" }, "a")),
+    modelStep("   "),
+  ]);
+
+  const answer = await runAgent("AI101?", { client, logger });
+
+  assert.match(answer, /invalid answer.*empty/);
+  assert.equal(logger.entries.length, 1);
+});
+
+test("the LLM API fails on the second step: a clear message, the first tool call stays in the log", async () => {
+  const logger = createLogger();
+  const client = fakeClient([
+    modelStep("", call("get_course_info", { course_id: "AI101" }, "a")),
+    () => {
+      throw new Error("LLM API error: 503");
+    },
+  ]);
+
+  const answer = await runAgent("AI101?", { client, logger });
+
+  assert.match(answer, /could not get an answer from the language model: LLM API error: 503/);
+  assert.equal(logger.entries.length, 1);
 });

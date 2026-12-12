@@ -10,17 +10,9 @@ This week I worked on reliability. I started on 6 December 2026, at the end of w
 4. **Broken data.** `get_course_info` returns "Course data is not available right now" if `courses.json` is missing or broken. The message has no file path.
 5. **Language.** In a demo run the LLM answered an English question in Hungarian. I made the language rule in the system prompt stricter. After the change the English question gets an English answer and the Russian question gets a Russian answer.
 
-I added 14 tests this week (86 -> 100).
+Points 1 and 2 were committed on 6 December, at the end of the week 14 window (commits 7d8b2c3 and 5239282), so they are not in the list below. Points 3, 4 and 5 were done on 12 December. I added 14 tests in total (86 -> 100).
 
 ## Important Commits
-
-- Commit hash: 7d8b2c3
-- Description: Wait longer after a 429 and shorten long API error messages
-- Link: https://github.com/bakhyttuly/css4007-ai-agents-final/commit/7d8b2c3
-
-- Commit hash: 5239282
-- Description: Refuse very long questions and test odd input and repeated failures
-- Link: https://github.com/bakhyttuly/css4007-ai-agents-final/commit/5239282
 
 - Commit hash: cb3fbf4
 - Description: Handle a broken data file and too many tool calls in one step

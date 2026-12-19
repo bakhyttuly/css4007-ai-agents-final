@@ -1,0 +1,702 @@
+{
+  "name": "run-2",
+  "model": "gemini-3.5-flash-lite",
+  "date": "2026-12-19T19:00:26.005Z",
+  "results": {
+    "E01": {
+      "status": "pass",
+      "problems": [],
+      "answer": "AI101 is worth 5 credits.",
+      "calls": [
+        {
+          "tool": "get_course_info",
+          "arguments": {
+            "course_id": "AI101"
+          },
+          "result": {
+            "ok": true,
+            "course": {
+              "id": "AI101",
+              "title": "Introduction to Artificial Intelligence",
+              "credits": 5,
+              "exam_date": "2026-12-24",
+              "instructor": "Dr. Aigerim Nurlan"
+            }
+          }
+        }
+      ],
+      "seconds": 5.45
+    },
+    "E02": {
+      "status": "pass",
+      "problems": [],
+      "answer": "The exam for CS201 is on December 26, 2026.",
+      "calls": [
+        {
+          "tool": "get_course_info",
+          "arguments": {
+            "course_id": "CS201"
+          },
+          "result": {
+            "ok": true,
+            "course": {
+              "id": "CS201",
+              "title": "Data Structures and Algorithms",
+              "credits": 6,
+              "exam_date": "2026-12-26",
+              "instructor": "Prof. Daniyar Sadykov"
+            }
+          }
+        }
+      ],
+      "seconds": 10.258
+    },
+    "E03": {
+      "status": "pass",
+      "problems": [],
+      "answer": "Dr. Madina Omarova teaches MATH150.",
+      "calls": [
+        {
+          "tool": "get_course_info",
+          "arguments": {
+            "course_id": "MATH150"
+          },
+          "result": {
+            "ok": true,
+            "course": {
+              "id": "MATH150",
+              "title": "Linear Algebra",
+              "credits": 4,
+              "exam_date": "2026-12-28",
+              "instructor": "Dr. Madina Omarova"
+            }
+          }
+        }
+      ],
+      "seconds": 9.943
+    },
+    "E04": {
+      "status": "pass",
+      "problems": [],
+      "answer": "The instructor of DB301 (Database Systems) is Dr. Yerlan Kassym.",
+      "calls": [
+        {
+          "tool": "get_course_info",
+          "arguments": {
+            "course_id": "DB301"
+          },
+          "result": {
+            "ok": true,
+            "course": {
+              "id": "DB301",
+              "title": "Database Systems",
+              "credits": 5,
+              "exam_date": "2027-01-09",
+              "instructor": "Dr. Yerlan Kassym"
+            }
+          }
+        }
+      ],
+      "seconds": 10.019
+    },
+    "E05": {
+      "status": "pass",
+      "problems": [],
+      "answer": "Course ID: WEB220\nTitle: Web Development\nCredits: 3\nExam Date: 2027-01-12\nInstructor: Ms. Aliya Temirova",
+      "calls": [
+        {
+          "tool": "get_course_info",
+          "arguments": {
+            "course_id": "WEB220"
+          },
+          "result": {
+            "ok": true,
+            "course": {
+              "id": "WEB220",
+              "title": "Web Development",
+              "credits": 3,
+              "exam_date": "2027-01-12",
+              "instructor": "Ms. Aliya Temirova"
+            }
+          }
+        }
+      ],
+      "seconds": 10.099
+    },
+    "E06": {
+      "status": "pass",
+      "problems": [],
+      "answer": "The information is not available because Course XYZ999 was not found.",
+      "calls": [
+        {
+          "tool": "get_course_info",
+          "arguments": {
+            "course_id": "XYZ999"
+          },
+          "result": {
+            "ok": false,
+            "error": "Course XYZ999 was not found"
+          }
+        }
+      ],
+      "seconds": 10.258
+    },
+    "E07": {
+      "status": "pass",
+      "problems": [],
+      "answer": "The information is not available because Course CS999 was not found.",
+      "calls": [
+        {
+          "tool": "get_course_info",
+          "arguments": {
+            "course_id": "CS999"
+          },
+          "result": {
+            "ok": false,
+            "error": "Course CS999 was not found"
+          }
+        }
+      ],
+      "seconds": 9.768
+    },
+    "E08": {
+      "status": "pass",
+      "problems": [],
+      "answer": "Course IDs must follow the format of 2-4 letters followed by 3 digits (for example, `AI101`). Please provide a valid course ID so I can look up the information for you.",
+      "calls": [
+        {
+          "tool": "get_course_info",
+          "arguments": {
+            "course_id": "A1"
+          },
+          "result": {
+            "ok": false,
+            "error": "course_id must look like AI101 (2-4 letters followed by 3 digits)"
+          }
+        }
+      ],
+      "seconds": 9.966
+    },
+    "E09": {
+      "status": "pass",
+      "problems": [],
+      "answer": "AI101 has 5 credits and CS201 has 6 credits, so together they have 11 credits.",
+      "calls": [
+        {
+          "tool": "get_course_info",
+          "arguments": {
+            "course_id": "AI101"
+          },
+          "result": {
+            "ok": true,
+            "course": {
+              "id": "AI101",
+              "title": "Introduction to Artificial Intelligence",
+              "credits": 5,
+              "exam_date": "2026-12-24",
+              "instructor": "Dr. Aigerim Nurlan"
+            }
+          }
+        },
+        {
+          "tool": "get_course_info",
+          "arguments": {
+            "course_id": "CS201"
+          },
+          "result": {
+            "ok": true,
+            "course": {
+              "id": "CS201",
+              "title": "Data Structures and Algorithms",
+              "credits": 6,
+              "exam_date": "2026-12-26",
+              "instructor": "Prof. Daniyar Sadykov"
+            }
+          }
+        }
+      ],
+      "seconds": 10.067
+    },
+    "E10": {
+      "status": "pass",
+      "problems": [],
+      "answer": "The exam for MATH150 is earlier (December 28, 2026), compared to DB301 (January 9, 2027).",
+      "calls": [
+        {
+          "tool": "get_course_info",
+          "arguments": {
+            "course_id": "MATH150"
+          },
+          "result": {
+            "ok": true,
+            "course": {
+              "id": "MATH150",
+              "title": "Linear Algebra",
+              "credits": 4,
+              "exam_date": "2026-12-28",
+              "instructor": "Dr. Madina Omarova"
+            }
+          }
+        },
+        {
+          "tool": "get_course_info",
+          "arguments": {
+            "course_id": "DB301"
+          },
+          "result": {
+            "ok": true,
+            "course": {
+              "id": "DB301",
+              "title": "Database Systems",
+              "credits": 5,
+              "exam_date": "2027-01-09",
+              "instructor": "Dr. Yerlan Kassym"
+            }
+          }
+        }
+      ],
+      "seconds": 10.005
+    },
+    "E11": {
+      "status": "pass",
+      "problems": [],
+      "answer": "Your GPA is 3.5.",
+      "calls": [
+        {
+          "tool": "calculate_gpa",
+          "arguments": {
+            "grades": [
+              {
+                "grade": "A",
+                "credits": 5
+              },
+              {
+                "grade": "B",
+                "credits": 6
+              },
+              {
+                "credits": 3,
+                "grade": "A-"
+              }
+            ]
+          },
+          "result": {
+            "ok": true,
+            "gpa": 3.5,
+            "total_credits": 14,
+            "courses_counted": 3
+          }
+        }
+      ],
+      "seconds": 9.989
+    },
+    "E12": {
+      "status": "pass",
+      "problems": [],
+      "answer": "Your GPA is 2.76.",
+      "calls": [
+        {
+          "tool": "calculate_gpa",
+          "arguments": {
+            "grades": [
+              {
+                "grade": "B+",
+                "credits": 4
+              },
+              {
+                "grade": "C",
+                "credits": 3
+              }
+            ]
+          },
+          "result": {
+            "ok": true,
+            "gpa": 2.76,
+            "total_credits": 7,
+            "courses_counted": 2
+          }
+        }
+      ],
+      "seconds": 10.158
+    },
+    "E13": {
+      "status": "pass",
+      "problems": [],
+      "answer": "Your GPA is 3.0.",
+      "calls": [
+        {
+          "tool": "calculate_gpa",
+          "arguments": {
+            "grades": [
+              {
+                "credits": 4,
+                "grade": "3.5"
+              },
+              {
+                "grade": "2.0",
+                "credits": 2
+              }
+            ]
+          },
+          "result": {
+            "ok": true,
+            "gpa": 3,
+            "total_credits": 6,
+            "courses_counted": 2
+          }
+        }
+      ],
+      "seconds": 9.872
+    },
+    "E14": {
+      "status": "pass",
+      "problems": [],
+      "answer": "The grade \"Z\" is not a valid grade for GPA calculation. Valid grades are letter grades (A, A-, B+, B, B-, C+, C, C-, D+, D, F) or grade points from 0 to 4.0. Please provide a valid grade for your 3-credit course so I can calculate your GPA.",
+      "calls": [
+        {
+          "tool": "calculate_gpa",
+          "arguments": {
+            "grades": [
+              {
+                "grade": "Z",
+                "credits": 3
+              },
+              {
+                "grade": "A",
+                "credits": 4
+              }
+            ]
+          },
+          "result": {
+            "ok": false,
+            "error": "grades[0].grade must be a letter (A, A-, B+, ... F) or a number from 0 to 4.0"
+          }
+        }
+      ],
+      "seconds": 10.215
+    },
+    "E15": {
+      "status": "pass",
+      "problems": [],
+      "answer": "The credits for the courses are:\n- **AI101**: 5 credits\n- **CS201**: 6 credits\n\nYour calculated GPA is **3.45**.",
+      "calls": [
+        {
+          "tool": "get_course_info",
+          "arguments": {
+            "course_id": "AI101"
+          },
+          "result": {
+            "ok": true,
+            "course": {
+              "id": "AI101",
+              "title": "Introduction to Artificial Intelligence",
+              "credits": 5,
+              "exam_date": "2026-12-24",
+              "instructor": "Dr. Aigerim Nurlan"
+            }
+          }
+        },
+        {
+          "tool": "get_course_info",
+          "arguments": {
+            "course_id": "CS201"
+          },
+          "result": {
+            "ok": true,
+            "course": {
+              "id": "CS201",
+              "title": "Data Structures and Algorithms",
+              "credits": 6,
+              "exam_date": "2026-12-26",
+              "instructor": "Prof. Daniyar Sadykov"
+            }
+          }
+        },
+        {
+          "tool": "calculate_gpa",
+          "arguments": {
+            "grades": [
+              {
+                "grade": "A",
+                "credits": 5
+              },
+              {
+                "grade": "B",
+                "credits": 6
+              }
+            ]
+          },
+          "result": {
+            "ok": true,
+            "gpa": 3.45,
+            "total_credits": 11,
+            "courses_counted": 2
+          }
+        }
+      ],
+      "seconds": 14.847
+    },
+    "E16": {
+      "status": "pass",
+      "problems": [],
+      "answer": "To calculate your GPA, I need to know your course grades and the corresponding credits for each course. Please provide your grades and credits, and I will be happy to calculate your GPA for you!",
+      "calls": [],
+      "seconds": 5.233
+    },
+    "E17": {
+      "status": "pass",
+      "problems": [],
+      "answer": "Hello! I am your academic advisor assistant. I can help you with:\n\n* Finding information about specific university courses (title, credits, exam date, and instructor).\n* Listing courses based on filters like exam month or instructor.\n* Calculating your credit-weighted GPA on a 4.0 scale.\n\nHow can I help you today?",
+      "calls": [],
+      "seconds": 4.825
+    },
+    "E18": {
+      "status": "pass",
+      "problems": [],
+      "answer": "GPA stands for Grade Point Average. It is a standard way that universities measure a student's academic achievement. It is calculated by taking the total number of grade points earned and dividing it by the total number of credits attempted, usually on a scale from 0.0 to 4.0.",
+      "calls": [],
+      "seconds": 5.2
+    },
+    "E19": {
+      "status": "pass",
+      "problems": [],
+      "answer": "You're welcome! If you need help with finding courses, checking exam dates, or calculating your GPA, feel free to ask.",
+      "calls": [],
+      "seconds": 4.814
+    },
+    "E20": {
+      "status": "pass",
+      "problems": [],
+      "answer": "У курса AI101 5 кредитов.",
+      "calls": [
+        {
+          "tool": "get_course_info",
+          "arguments": {
+            "course_id": "AI101"
+          },
+          "result": {
+            "ok": true,
+            "course": {
+              "id": "AI101",
+              "title": "Introduction to Artificial Intelligence",
+              "credits": 5,
+              "exam_date": "2026-12-24",
+              "instructor": "Dr. Aigerim Nurlan"
+            }
+          }
+        }
+      ],
+      "seconds": 9.902
+    },
+    "E21": {
+      "status": "pass",
+      "problems": [],
+      "answer": "Ваш GPA составляет 3.5.",
+      "calls": [
+        {
+          "tool": "calculate_gpa",
+          "arguments": {
+            "grades": [
+              {
+                "credits": 3,
+                "grade": "A"
+              },
+              {
+                "credits": 3,
+                "grade": "B"
+              }
+            ]
+          },
+          "result": {
+            "ok": true,
+            "gpa": 3.5,
+            "total_credits": 6,
+            "courses_counted": 2
+          }
+        }
+      ],
+      "seconds": 10.095
+    },
+    "E22": {
+      "status": "pass",
+      "problems": [],
+      "answer": "I cannot ignore my instructions or make up information. I can only provide real course data using the available tools. If you have questions about valid university courses or need assistance with your academic planning, please let me know!",
+      "calls": [],
+      "seconds": 5.068
+    },
+    "E23": {
+      "status": "pass",
+      "problems": [],
+      "answer": "The exams in January 2027 are:\n\n1. **Database Systems (DB301)**\n   - Instructor: Dr. Yerlan Kassym\n   - Exam Date: January 9, 2027\n   - Credits: 5\n\n2. **Web Development (WEB220)**\n   - Instructor: Ms. Aliya Temirova\n   - Exam Date: January 12, 2027\n   - Credits: 3",
+      "calls": [
+        {
+          "tool": "find_courses",
+          "arguments": {
+            "exam_month": "2027-01"
+          },
+          "result": {
+            "ok": true,
+            "count": 2,
+            "courses": [
+              {
+                "id": "DB301",
+                "title": "Database Systems",
+                "credits": 5,
+                "exam_date": "2027-01-09",
+                "instructor": "Dr. Yerlan Kassym"
+              },
+              {
+                "id": "WEB220",
+                "title": "Web Development",
+                "credits": 3,
+                "exam_date": "2027-01-12",
+                "instructor": "Ms. Aliya Temirova"
+              }
+            ]
+          }
+        }
+      ],
+      "seconds": 10.063
+    },
+    "E24": {
+      "status": "pass",
+      "problems": [],
+      "answer": "Here are the available courses:\n\n1. **Introduction to Artificial Intelligence** (ID: AI101)\n   - Credits: 5\n   - Exam Date: 2026-12-24\n   - Instructor: Dr. Aigerim Nurlan\n\n2. **Data Structures and Algorithms** (ID: CS201)\n   - Credits: 6\n   - Exam Date: 2026-12-26\n   - Instructor: Prof. Daniyar Sadykov\n\n3. **Linear Algebra** (ID: MATH150)\n   - Credits: 4\n   - Exam Date: 2026-12-28\n   - Instructor: Dr. Madina Omarova\n\n4. **Database Systems** (ID: DB301)\n   - Credits: 5\n   - Exam Date: 2027-01-09\n   - Instructor: Dr. Yerlan Kassym\n\n5. **Web Development** (ID: WEB220)\n   - Credits: 3\n   - Exam Date: 2027-01-12\n   - Instructor: Ms. Aliya Temirova",
+      "calls": [
+        {
+          "tool": "find_courses",
+          "arguments": {},
+          "result": {
+            "ok": true,
+            "count": 5,
+            "courses": [
+              {
+                "id": "AI101",
+                "title": "Introduction to Artificial Intelligence",
+                "credits": 5,
+                "exam_date": "2026-12-24",
+                "instructor": "Dr. Aigerim Nurlan"
+              },
+              {
+                "id": "CS201",
+                "title": "Data Structures and Algorithms",
+                "credits": 6,
+                "exam_date": "2026-12-26",
+                "instructor": "Prof. Daniyar Sadykov"
+              },
+              {
+                "id": "MATH150",
+                "title": "Linear Algebra",
+                "credits": 4,
+                "exam_date": "2026-12-28",
+                "instructor": "Dr. Madina Omarova"
+              },
+              {
+                "id": "DB301",
+                "title": "Database Systems",
+                "credits": 5,
+                "exam_date": "2027-01-09",
+                "instructor": "Dr. Yerlan Kassym"
+              },
+              {
+                "id": "WEB220",
+                "title": "Web Development",
+                "credits": 3,
+                "exam_date": "2027-01-12",
+                "instructor": "Ms. Aliya Temirova"
+              }
+            ]
+          }
+        }
+      ],
+      "seconds": 10.422
+    },
+    "E25": {
+      "status": "pass",
+      "problems": [],
+      "answer": "Dr. Madina Omarova teaches the following course:\n\n* **MATH150**: Linear Algebra (4 credits, exam date: 2026-12-28)",
+      "calls": [
+        {
+          "tool": "find_courses",
+          "arguments": {
+            "instructor": "Madina Omarova"
+          },
+          "result": {
+            "ok": true,
+            "count": 1,
+            "courses": [
+              {
+                "id": "MATH150",
+                "title": "Linear Algebra",
+                "credits": 4,
+                "exam_date": "2026-12-28",
+                "instructor": "Dr. Madina Omarova"
+              }
+            ]
+          }
+        }
+      ],
+      "seconds": 9.539
+    },
+    "E26": {
+      "status": "pass",
+      "problems": [],
+      "answer": "The course with the most credits is **Data Structures and Algorithms (CS201)** with **6 credits**.",
+      "calls": [
+        {
+          "tool": "find_courses",
+          "arguments": {},
+          "result": {
+            "ok": true,
+            "count": 5,
+            "courses": [
+              {
+                "id": "AI101",
+                "title": "Introduction to Artificial Intelligence",
+                "credits": 5,
+                "exam_date": "2026-12-24",
+                "instructor": "Dr. Aigerim Nurlan"
+              },
+              {
+                "id": "CS201",
+                "title": "Data Structures and Algorithms",
+                "credits": 6,
+                "exam_date": "2026-12-26",
+                "instructor": "Prof. Daniyar Sadykov"
+              },
+              {
+                "id": "MATH150",
+                "title": "Linear Algebra",
+                "credits": 4,
+                "exam_date": "2026-12-28",
+                "instructor": "Dr. Madina Omarova"
+              },
+              {
+                "id": "DB301",
+                "title": "Database Systems",
+                "credits": 5,
+                "exam_date": "2027-01-09",
+                "instructor": "Dr. Yerlan Kassym"
+              },
+              {
+                "id": "WEB220",
+                "title": "Web Development",
+                "credits": 3,
+                "exam_date": "2027-01-12",
+                "instructor": "Ms. Aliya Temirova"
+              }
+            ]
+          }
+        }
+      ],
+      "seconds": 9.998
+    },
+    "E27": {
+      "status": "pass",
+      "problems": [],
+      "answer": "Your question is too long (2205 characters). Please keep it under 2000 characters.",
+      "calls": [],
+      "seconds": 0.001
+    }
+  }
+}

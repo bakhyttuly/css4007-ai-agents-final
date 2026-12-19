@@ -10,9 +10,9 @@ Design, implement, test, and demonstrate an application powered by an LLM. You m
 
 An LLM agent that answers student questions about courses (credits, exam dates, instructors) and calculates GPA by calling tools instead of guessing. Plan: [reports/proposal.md](reports/proposal.md).
 
-**Status (semester week 15):** the tool-calling agent is complete and reliable. The LLM (Gemini) chooses between two tools, `get_course_info` and `calculate_gpa`, and can use several tools for one question. The program validates the arguments, runs the tool and sends the result back to the LLM, and the LLM writes the answer. Every tool call is saved to `logs/tool-calls.jsonl`, the LLM output is checked before it is used, and temporary API errors (also a 429 rate limit) are tried again. The agent also handles a broken data file, a very long question and too many tool calls in one step. Week 16: evaluation with a table of questions.
+**Status (semester week 16):** the tool-calling agent is complete, reliable and evaluated. The LLM (Gemini) chooses between three tools, `get_course_info`, `find_courses` and `calculate_gpa`, and can use several tools for one question. The program validates the arguments, runs the tool and sends the result back to the LLM, and the LLM writes the answer. Every tool call is saved to `logs/tool-calls.jsonl`, the LLM output is checked before it is used, and temporary API errors (also a 429 rate limit) are tried again. The agent also handles a broken data file, a very long question and too many tool calls in one step. Week 16: an evaluation of 27 questions with the real Gemini API showed that questions without a course id failed (23 of 27 passed); after adding `find_courses` all 27 passed. See [reports/evaluation.md](reports/evaluation.md).
 
-**AI assistance:** I used Claude (Anthropic) to help me plan, write and explain the code for weeks 12 to 15 (tools, validation, Gemini adapter, agent loop, log, output check, retry, reliability limits, tests). I ran the tests and the agent myself.
+**AI assistance:** I used Claude (Anthropic) to help me plan, write and explain the code for weeks 12 to 16 (tools, validation, Gemini adapter, agent loop, log, output check, retry, reliability limits, evaluation script and questions, `find_courses`, tests). I ran the tests and the agent myself.
 
 ### Setup
 
@@ -30,6 +30,7 @@ The default model is `gemini-3.5-flash-lite` (change it with `GEMINI_MODEL`).
 node --env-file=.env src/index.mjs "How many credits is AI101 and when is its exam?"
 node --env-file=.env src/index.mjs "My grades: A (5 credits), B (6 credits), A- (3 credits). What is my GPA?"
 node --env-file=.env src/index.mjs "Tell me about course XYZ999"
+node --env-file=.env src/index.mjs "Which exams are in January 2027?"
 node --env-file=.env src/index.mjs "Hi, what can you do?"
 ```
 
@@ -45,12 +46,20 @@ npm test
 
 The tests use a fake LLM and a fake `fetch`, so they need no API key and no internet.
 
+### Evaluation
+
+```
+node --env-file=.env scripts/evaluate.mjs --name=run-3
+```
+
+Runs the 27 questions of `data/eval-cases.json` with the real Gemini API (about 4 minutes, at most about 12 requests per minute because of the free-tier limit of 15). The table is saved in `reports/eval-runs/run-3.md`. `--only=E01,E05` runs some cases, `--resume` goes on after a stopped run. Results: [reports/evaluation.md](reports/evaluation.md).
+
 ### Code layout
 
 - `src/agent.mjs`: the agent loop. LLM -> tool call -> validation -> run tool -> result back to the LLM -> final answer. It has a step limit and shows a clear message when the LLM fails.
 - `src/execute.mjs`: runs one tool call from the LLM. It reads the arguments, validates them, runs the tool, and turns every error into an error result.
-- `src/tools.mjs`: the two tools. `getCourseInfo` reads `data/courses.json`. `calculateGpa` calculates a credit-weighted GPA on a 4.0 scale.
-- `src/validate.mjs`: `validateArgs(tool, args)` checks the arguments before a tool runs (course id format, grades, credits).
+- `src/tools.mjs`: the three tools. `getCourseInfo` returns one course by id from `data/courses.json`. `findCourses` lists courses, optionally by exam month (`2027-01`) and/or instructor. `calculateGpa` calculates a credit-weighted GPA on a 4.0 scale.
+- `src/validate.mjs`: `validateArgs(tool, args)` checks the arguments before a tool runs (course id format, grades, credits, exam month, instructor).
 - `src/grades.mjs`: the grade table (A = 4.0, A- = 3.67, ... F = 0). Grades can be letters or numbers from 0 to 4.0.
 - `src/tool-declarations.mjs`: descriptions of the tools that the LLM reads.
 - `src/model-client.mjs`: the Gemini adapter with function calling.
@@ -61,6 +70,7 @@ The tests use a fake LLM and a fake `fetch`, so they need no API key and no inte
 - `data/courses.json`: mock course data (not real).
 - `scripts/demo-tools.mjs`: demo of the tools without the LLM.
 - `scripts/demo-agent.mjs`: runs six questions through the agent with the real Gemini API (`node --env-file=.env scripts/demo-agent.mjs`) and prints every tool call and the answer.
+- `scripts/evaluate.mjs` and `scripts/eval-lib.mjs`: the week 16 evaluation (see above); `data/eval-cases.json` has the questions and the expected results.
 - `scripts/probe-gemini-tools.mjs`: sends one question with the tool descriptions and prints the raw Gemini answer.
 
 ## Choose a level

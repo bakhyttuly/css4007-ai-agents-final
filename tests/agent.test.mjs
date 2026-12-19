@@ -40,7 +40,7 @@ test("course question: LLM calls get_course_info and answers from the tool resul
   assert.equal(answer, "AI101 has 5 credits, exam on 2026-12-24.");
   assert.equal(client.calls.length, 2);
   // the LLM got the tool descriptions and the system prompt
-  assert.deepEqual(client.calls[0].declarations.map((d) => d.name).sort(), ["calculate_gpa", "get_course_info"]);
+  assert.deepEqual(client.calls[0].declarations.map((d) => d.name).sort(), ["calculate_gpa", "find_courses", "get_course_info"]);
   assert.equal(client.calls[0].options.system, SYSTEM_PROMPT);
 });
 
@@ -153,7 +153,7 @@ test("an LLM error becomes a clear message", async () => {
 });
 
 test("the real tools are used by default (no fake tools)", async () => {
-  assert.deepEqual(Object.keys(tools).sort(), ["calculate_gpa", "get_course_info"]);
+  assert.deepEqual(Object.keys(tools).sort(), ["calculate_gpa", "find_courses", "get_course_info"]);
 });
 
 test("onToolCall is called with the call and its result", async () => {

@@ -42,9 +42,30 @@ function checkGpa(args) {
   return null;
 }
 
+// Both filters are optional. Unknown arguments are rejected, so a typo does not
+// silently return all courses.
+export const EXAM_MONTH_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/;
+const MAX_NAME_LENGTH = 100;
+
+function checkFindCourses(args) {
+  for (const key of Object.keys(args)) {
+    if (key !== "exam_month" && key !== "instructor") return `unknown argument: ${key}`;
+  }
+  const { exam_month, instructor } = args;
+  if (exam_month !== undefined && (typeof exam_month !== "string" || !EXAM_MONTH_PATTERN.test(exam_month))) {
+    return "exam_month must look like 2027-01 (year-month)";
+  }
+  if (instructor !== undefined) {
+    if (typeof instructor !== "string" || !instructor.trim()) return "instructor must be a non-empty string";
+    if (instructor.length > MAX_NAME_LENGTH) return `instructor must be at most ${MAX_NAME_LENGTH} characters`;
+  }
+  return null;
+}
+
 const CHECKS = {
   get_course_info: checkCourseInfo,
   calculate_gpa: checkGpa,
+  find_courses: checkFindCourses,
 };
 
 /**

@@ -46,4 +46,25 @@ export const toolDeclarations = [
       required: ["grades"],
     },
   },
+  {
+    name: "find_courses",
+    description:
+      "List university courses with title, credits, exam date and instructor. " +
+      "Without arguments it returns all courses. Use it when the user does not give a course id, " +
+      "for example: which courses exist, which exams are in a month, which courses a teacher has, " +
+      "or which course has the most credits.",
+    parameters: {
+      type: "object",
+      properties: {
+        exam_month: {
+          type: "string",
+          description: "Only courses with the exam in this month, as year-month, for example 2027-01",
+        },
+        instructor: {
+          type: "string",
+          description: "Only courses whose instructor name contains this text, for example Omarova",
+        },
+      },
+    },
+  },
 ];

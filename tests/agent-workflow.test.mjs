@@ -135,7 +135,7 @@ test("full path with the real Gemini adapter and a fake fetch", async () => {
     assert.equal(requests.length, 2);
     // request 1: the question, the two tools and the system prompt
     assert.equal(requests[0].contents[0].parts[0].text, "How many credits is AI101?");
-    assert.deepEqual(requests[0].tools[0].functionDeclarations.map((t) => t.name).sort(), ["calculate_gpa", "get_course_info"]);
+    assert.deepEqual(requests[0].tools[0].functionDeclarations.map((t) => t.name).sort(), ["calculate_gpa", "find_courses", "get_course_info"]);
     assert.ok(requests[0].systemInstruction.parts[0].text.length > 20);
     // request 2: the model message comes back unchanged, then the tool result with the same id
     assert.equal(requests[1].contents[1].role, "model");

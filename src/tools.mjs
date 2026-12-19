@@ -8,22 +8,48 @@ export function loadCourses(file = COURSES_FILE) {
   return JSON.parse(readFileSync(file, "utf8")).courses;
 }
 
-// Tool 1: information about one course.
-// Returns { ok: true, course } or { ok: false, error } if the course does not exist.
-export function getCourseInfo({ course_id }, courses, load = loadCourses) {
-  const id = course_id.trim().toUpperCase();
+const DATA_ERROR = "Course data is not available right now";
+
+// Returns the course list, or null if the data file is missing or broken.
+// The error has no file path, so it is safe to show to the user.
+function readCourses(courses, load) {
   if (courses === undefined) {
     try {
       courses = load();
     } catch {
-      // missing or broken data file: a clear error, not a crash and not a file path
-      return { ok: false, error: "Course data is not available right now" };
+      return null;
     }
   }
-  if (!Array.isArray(courses)) return { ok: false, error: "Course data is not available right now" };
+  return Array.isArray(courses) ? courses : null;
+}
+
+// Tool 1: information about one course.
+// Returns { ok: true, course } or { ok: false, error } if the course does not exist.
+export function getCourseInfo({ course_id }, courses, load = loadCourses) {
+  const id = course_id.trim().toUpperCase();
+  courses = readCourses(courses, load);
+  if (!courses) return { ok: false, error: DATA_ERROR };
   const course = courses.find((item) => item.id === id);
   if (!course) return { ok: false, error: `Course ${id} was not found` };
   return { ok: true, course };
+}
+
+// Tool 3 (week 16): list courses, optionally only with the exam in one month
+// ("2027-01") and/or with an instructor whose name contains the given text.
+// Added after the evaluation: the agent could not answer "Which exams are in January?"
+// or "What courses are there?", because get_course_info needs an exact id.
+// Returns { ok: true, count, courses }. No match is not an error: count is 0.
+export function findCourses({ exam_month, instructor } = {}, courses, load = loadCourses) {
+  courses = readCourses(courses, load);
+  if (!courses) return { ok: false, error: DATA_ERROR };
+
+  const name = instructor?.trim().toLowerCase();
+  const found = courses.filter(
+    (course) =>
+      (!exam_month || course.exam_date.startsWith(exam_month)) &&
+      (!name || course.instructor.toLowerCase().includes(name)),
+  );
+  return { ok: true, count: found.length, courses: found };
 }
 
 // Tool 2: credit-weighted GPA on a 4.0 scale.

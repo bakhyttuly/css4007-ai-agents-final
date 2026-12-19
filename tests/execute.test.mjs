@@ -72,6 +72,6 @@ test("arguments as a JSON string are accepted, broken JSON is rejected", () => {
   assert.deepEqual(bad, { ok: false, error: "Tool arguments are not valid JSON" });
 });
 
-test("the tool registry has the two tools", () => {
-  assert.deepEqual(Object.keys(tools).sort(), ["calculate_gpa", "get_course_info"]);
+test("the tool registry has the three tools", () => {
+  assert.deepEqual(Object.keys(tools).sort(), ["calculate_gpa", "find_courses", "get_course_info"]);
 });

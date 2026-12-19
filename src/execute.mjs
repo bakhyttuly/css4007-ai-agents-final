@@ -1,10 +1,11 @@
-import { getCourseInfo, calculateGpa } from "./tools.mjs";
+import { getCourseInfo, calculateGpa, findCourses } from "./tools.mjs";
 import { validateArgs } from "./validate.mjs";
 
 // The tools that the LLM can call: name -> function.
 export const tools = {
   get_course_info: getCourseInfo,
   calculate_gpa: calculateGpa,
+  find_courses: findCourses,
 };
 
 /**

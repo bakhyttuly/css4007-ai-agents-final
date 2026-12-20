@@ -4,7 +4,7 @@
 
 - Fork: https://github.com/bakhyttuly/css4007-ai-agents-final
 - Instructor repository: https://github.com/ardakshalkar/css4007-ai-agents-final
-- Final commit hash: FINAL_HASH (added on 21 December 2026)
+- Final commit hash: 9d47daf (`9d47dafc8296df0900b69f4bb72f481717aca3d0`): final code and reports. The commit after it only adds this hash to the reports.
 
 ## Demonstrated Level and Functionality
 

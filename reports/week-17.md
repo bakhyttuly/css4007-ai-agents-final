@@ -11,9 +11,9 @@ In a final check of the project I tried the tools with names and inputs that the
 
 ## Important Commits
 
-- Commit hash: FINAL_HASH
-- Description: Fix instructor search, accept questions without quotes, write final report and week 17 report
-- Link: https://github.com/bakhyttuly/css4007-ai-agents-final/commit/FINAL_HASH
+- Commit hash: 9d47daf
+- Description: Fix instructor search, accept questions without quotes, write final report
+- Link: https://github.com/bakhyttuly/css4007-ai-agents-final/commit/9d47daf
 
 ## Current Functionality
 

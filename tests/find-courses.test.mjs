@@ -26,6 +26,20 @@ test("find_courses filters by part of the instructor name, case is ignored", () 
   assert.deepEqual(ids(findCourses({ instructor: " Dr. Madina Omarova " })), ["MATH150"]);
 });
 
+test("find_courses: instructor search ignores titles and word order", () => {
+  assert.deepEqual(ids(findCourses({ instructor: "Dr. Omarova" })), ["MATH150"]);
+  assert.deepEqual(ids(findCourses({ instructor: "Prof. Sadykov" })), ["CS201"]);
+  assert.deepEqual(ids(findCourses({ instructor: "Ms Temirova" })), ["WEB220"]);
+  assert.deepEqual(ids(findCourses({ instructor: "Kassym Yerlan" })), ["DB301"]);
+  assert.deepEqual(ids(findCourses({ instructor: "Professor Daniyar Sadykov" })), ["CS201"]);
+});
+
+test("find_courses: a wrong name or only a title finds nothing", () => {
+  assert.deepEqual(ids(findCourses({ instructor: "Dr. Smith" })), []);
+  assert.deepEqual(ids(findCourses({ instructor: "Madina Sadykov" })), []); // both words must match
+  assert.deepEqual(ids(findCourses({ instructor: "Dr." })), []);
+});
+
 test("find_courses uses both filters together", () => {
   assert.deepEqual(ids(findCourses({ exam_month: "2027-01", instructor: "Kassym" })), ["DB301"]);
   assert.deepEqual(ids(findCourses({ exam_month: "2026-12", instructor: "Kassym" })), []);

@@ -1,7 +1,8 @@
 import { runAgent } from "./agent.mjs";
 import { createLogger } from "./log.mjs";
 
-const question = process.argv[2] ?? "Hi! What can you do?";
+// All words after the script name form the question, so quotes are not required.
+const question = process.argv.slice(2).join(" ") || "Hi! What can you do?";
 
 // Every tool call is saved to logs/tool-calls.jsonl (one JSON object per line).
 const logger = createLogger({ file: "logs/tool-calls.jsonl" });

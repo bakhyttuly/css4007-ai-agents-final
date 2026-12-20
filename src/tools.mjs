@@ -35,7 +35,7 @@ export function getCourseInfo({ course_id }, courses, load = loadCourses) {
 }
 
 // Tool 3 (week 16): list courses, optionally only with the exam in one month
-// ("2027-01") and/or with an instructor whose name contains the given text.
+// ("2027-01") and/or with an instructor whose name contains all words of the search.
 // Added after the evaluation: the agent could not answer "Which exams are in January?"
 // or "What courses are there?", because get_course_info needs an exact id.
 // Returns { ok: true, count, courses }. No match is not an error: count is 0.
@@ -43,13 +43,31 @@ export function findCourses({ exam_month, instructor } = {}, courses, load = loa
   courses = readCourses(courses, load);
   if (!courses) return { ok: false, error: DATA_ERROR };
 
-  const name = instructor?.trim().toLowerCase();
+  const words = instructor === undefined ? null : nameWords(instructor);
   const found = courses.filter(
     (course) =>
       (!exam_month || course.exam_date.startsWith(exam_month)) &&
-      (!name || course.instructor.toLowerCase().includes(name)),
+      (!words || instructorMatches(course.instructor, words)),
   );
   return { ok: true, count: found.length, courses: found };
+}
+
+// Titles are left out of the instructor search: the LLM can send "Prof. Sadykov"
+// while the data has "Prof. Daniyar Sadykov", or "Dr. Omarova" for "Dr. Madina Omarova".
+const TITLES = new Set(["dr", "prof", "professor", "mr", "mrs", "ms", "miss"]);
+
+function nameWords(text) {
+  return text
+    .toLowerCase()
+    .split(/[\s.,]+/)
+    .filter((word) => word && !TITLES.has(word));
+}
+
+// Every word of the search must be in the name, in any order ("Kassym Yerlan" works too).
+// A search with only a title ("Dr.") matches nobody, it does not return all courses.
+function instructorMatches(name, words) {
+  const lower = name.toLowerCase();
+  return words.length > 0 && words.every((word) => lower.includes(word));
 }
 
 // Tool 2: credit-weighted GPA on a 4.0 scale.
